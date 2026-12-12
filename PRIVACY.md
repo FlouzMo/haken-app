@@ -1,0 +1,25 @@
+# Datenschutzerklärung / Privacy Policy
+
+**Haken – Linkprüfer / What’s the Catch?** (iPhone app with share extension and SMS filter)
+
+## Deutsch
+
+Haken erhebt, überträgt oder teilt keine personenbezogenen Daten.
+
+- Haken verbindet sich nie mit dem Internet. Alle Prüfungen laufen direkt auf deinem iPhone.
+- Es gibt keine Analyse, kein Tracking, keine Werbung und kein Benutzerkonto.
+- Auf deinem iPhone gespeichert werden nur der Verlauf der zuletzt geprüften Links (höchstens acht, in der App löschbar) und ob du die Anleitung schon gesehen hast. Diese Daten verlassen dein Gerät nicht, außer über ein Geräte-Backup, das du selbst steuerst.
+- Teilen-Erweiterung: Ein Link, den du mit Haken teilst, wird nur auf dem Gerät geprüft und nicht gespeichert.
+- SMS-Filter: iOS gibt Haken nur Nachrichten von Absendern, die nicht in deinen Kontakten sind. Haken entscheidet offline, ob eine Nachricht nach „Junk“ gehört. Die Erweiterung kann Nachrichten technisch weder speichern noch weitergeben, und es ist kein Server hinterlegt.
+
+## English
+
+What’s the Catch? does not collect, transmit or share any personal data.
+
+- The app never connects to the internet. All checks run on your iPhone.
+- There are no analytics, no tracking, no ads and no account.
+- The only things stored on your iPhone are the history of recently checked links (at most eight, can be cleared in the app) and whether you have seen the intro. This data does not leave your device, except through a device backup that you control.
+- Share extension: a link you share with the app is checked on the device and not stored.
+- SMS filter: iOS only passes messages from senders that are not in your contacts. The app decides offline whether a message belongs in “Junk”. The extension technically cannot store or pass on messages, and no server is configured.
+
+Last updated / Stand: 2026-12-13
