@@ -1,0 +1,52 @@
+name: Build blocklist
+
+# Daily: builds blocklist.bin for the Haken app from Phishing.Database (MIT) and publishes it as the asset
+# of the release "blocklist" (replaced in place, so the repository history does not grow).
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: blocklist
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download sources
+        run: |
+          curl -fsSL --retry 3 -o domains.txt https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE.txt
+          curl -fsSL --retry 3 -o psl.dat https://publicsuffix.org/list/public_suffix_list.dat
+
+      - name: Build
+        run: python3 tools/build_blocklist.py domains.txt psl.dat tools/allowlist.txt blocklist.bin | tee build.log
+
+      - name: Sanity check (never publish a broken or nearly empty list)
+        run: |
+          python3 - <<'PY'
+          import struct
+          d = open("blocklist.bin", "rb").read()
+          assert d[:4] == b"HKBL", "bad magic"
+          version, count, _, created = struct.unpack("<IIIQ", d[4:24])
+          assert version == 1 and len(d) == 24 + 8 * count, "bad size"
+          assert count >= 50000, f"only {count} entries"
+          print("ok", count)
+          PY
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          COUNT=$(python3 -c 'import struct;print(struct.unpack("<I",open("blocklist.bin","rb").read()[8:12])[0])')
+          NOTES="Blocklist for the Haken app, built $(date -u +%F) with ${COUNT} entries from Phishing.Database (MIT, Copyright (c) 2018-2025 Mitchell Krog, Nissar Chababy and Phishing.Database contributors). Format: see tools/build_blocklist.py."
+          gh release view blocklist >/dev/null 2>&1 || gh release create blocklist --title "Blocklist" --notes "$NOTES" --latest=false
+          gh release upload blocklist blocklist.bin --clobber
+          gh release edit blocklist --notes "$NOTES"

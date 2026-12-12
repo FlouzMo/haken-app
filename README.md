@@ -1,10 +1,10 @@
 # Haken – Linkprüfer / What’s the Catch?
 
-Haken prüft Links offline, bevor du draufklickst: gefälschte Buchstaben, Tippfehler-Adressen, Marken an der falschen Stelle, Kurzlinks und mehr. Mit Teilen-Erweiterung und SMS-Filter für Betrugs-SMS.
+Haken prüft Links direkt auf dem iPhone, bevor du draufklickst: gefälschte Buchstaben, Tippfehler-Adressen, Marken an der falschen Stelle, Kurzlinks und mehr. Mit Teilen-Erweiterung und SMS-Filter für Betrugs-SMS.
 
-*What’s the Catch? checks links offline before you tap them. With a share extension and an SMS filter for scam texts.*
+*What’s the Catch? checks links on your iPhone before you tap them. With a share extension and an SMS filter for scam texts.*
 
-- **Datenschutz / Privacy:** [PRIVACY.md](PRIVACY.md). Haken verbindet sich nie mit dem Internet und erfasst keine Daten. *The app never connects to the internet and collects no data.*
+- **Datenschutz / Privacy:** [PRIVACY.md](PRIVACY.md). Haken erfasst keine Daten und sendet nie deine Links; online geht es nur für die Liste bekannter Phishing-Seiten. *The app collects no data and never sends your links; it only goes online for the list of known phishing sites.*
 - **Hilfe & Fehler melden / Support:** [Issue anlegen / open an issue](https://github.com/FlouzMo/haken-app/issues/new). Bitte keine persönlichen Daten, Telefonnummern oder vollständigen SMS posten. *Please don’t post personal data, phone numbers or full messages.*
 
 ## Häufige Fragen / FAQ
