@@ -10,8 +10,8 @@ Haken prüft Links direkt auf dem iPhone, bevor du draufklickst: gefälschte Buc
 
 ## Häufige Fragen / FAQ
 
-**SMS-Filter einschalten:** Einstellungen › Apps › Nachrichten › Unbekannte & Spam › SMS-Filter › Haken.
-*Turn on the SMS filter: Settings › Apps › Messages › Unknown & Spam › SMS Filter › Catch?.*
+**SMS-Filter einschalten:** Einstellungen › Apps › Nachrichten, ganz unten „Unbekannte Absender:innen überprüfen“ einschalten, dann „Textnachrichtenfilter“ › Haken › „Verwenden“.
+*Turn on the SMS filter: Settings › Apps › Messages, at the bottom turn on “Screen Unknown Senders”, then “Text Message Filter” › Catch? › “Use”.*
 
 **Haken taucht im Teilen-Menü nicht auf:** In der App-Zeile ganz nach rechts wischen, „Mehr“ tippen und Haken hinzufügen.
 *Not in the share sheet: swipe all the way right in the app row, tap “More” and add it.*
