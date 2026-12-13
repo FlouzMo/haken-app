@@ -5,7 +5,8 @@ Haken prüft Links direkt auf dem iPhone, bevor du draufklickst: gefälschte Buc
 *What’s the Catch? checks links on your iPhone before you tap them. With a share extension and an SMS filter for scam texts.*
 
 - **Datenschutz / Privacy:** [PRIVACY.md](PRIVACY.md). Haken erfasst keine Daten und sendet nie deine Links; online geht es nur für die Liste bekannter Phishing-Seiten. *The app collects no data and never sends your links; it only goes online for the list of known phishing sites.*
-- **Hilfe & Fehler melden / Support:** [Issue anlegen / open an issue](https://github.com/FlouzMo/haken-app/issues/new). Bitte keine persönlichen Daten, Telefonnummern oder vollständigen SMS posten. *Please don’t post personal data, phone numbers or full messages.*
+- **Hilfe & Fehler melden / Support:** [Issue anlegen / open an issue](https://github.com/FlouzMo/haken-app/issues/new). Bitte keine persönlichen Daten, Telefonnummern oder vollständigen SMS posten.
+- **E-Mail / Email:** moe.apps@icloud.com *Please don’t post personal data, phone numbers or full messages.*
 
 ## Häufige Fragen / FAQ
 

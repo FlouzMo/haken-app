@@ -22,6 +22,6 @@ What’s the Catch? does not collect, transmit or share any personal data.
 - Share extension: a link you share with the app is checked on the device and not stored.
 - SMS filter: iOS only passes messages from senders that are not in your contacts. The app decides offline whether a message belongs in “Junk”. The extension technically cannot store or pass on messages, and no server is configured.
 
-Kontakt / Contact: https://github.com/FlouzMo/haken-app/issues
+Kontakt / Contact: moe.apps@icloud.com · https://github.com/FlouzMo/haken-app/issues
 
 Last updated / Stand: 2026-12-13
