@@ -8,7 +8,7 @@ on:
   workflow_dispatch: {}
 
 permissions:
-  contents: write
+  contents: write   # needed to upload the release asset and for the monthly keep-alive
 
 concurrency:
   group: blocklist
@@ -19,25 +19,45 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
+      # Pinned to a commit (v7.0.1), not a movable tag; no git credentials are kept in the checkout.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
 
       - name: Download sources
         run: |
           curl -fsSL --retry 3 -o domains.txt https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE.txt
           curl -fsSL --retry 3 -o psl.dat https://publicsuffix.org/list/public_suffix_list.dat
+          # Popular sites (Tranco research ranking): whole platforms among the top 50,000 are never listed.
+          curl -fsSL --retry 3 -o tranco.zip https://tranco-list.eu/top-1m.csv.zip
+          unzip -p tranco.zip | head -50000 | cut -d, -f2 > popular.txt
+          wc -l domains.txt popular.txt
 
       - name: Build
-        run: python3 tools/build_blocklist.py domains.txt psl.dat tools/allowlist.txt blocklist.bin | tee build.log
+        run: python3 tools/build_blocklist.py domains.txt psl.dat tools/allowlist.txt tools/guard.txt blocklist.bin popular.txt | tee build.log
 
-      - name: Sanity check (never publish a broken or nearly empty list)
+      - name: Sanity check (never publish a broken, tiny or suddenly shrunken list)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          gh release download blocklist --pattern blocklist.bin --output previous.bin --repo "$GITHUB_REPOSITORY" || true
           python3 - <<'PY'
-          import struct
+          import os, struct, hashlib
           d = open("blocklist.bin", "rb").read()
           assert d[:4] == b"HKBL", "bad magic"
           version, count, _, created = struct.unpack("<IIIQ", d[4:24])
           assert version == 1 and len(d) == 24 + 8 * count, "bad size"
           assert count >= 50000, f"only {count} entries"
+          values = struct.unpack("<%dQ" % count, d[24:])
+          assert all(a < b for a, b in zip(values, values[1:])), "not strictly ascending"
+          guard = [l.strip() for l in open("tools/guard.txt") if l.strip() and not l.startswith("#")]
+          listed = set(values)
+          for g in guard:
+              h = struct.unpack(">Q", hashlib.sha256(g.encode()).digest()[:8])[0]
+              assert h not in listed, f"official domain {g} is on the list"
+          if os.path.exists("previous.bin") and os.path.getsize("previous.bin") >= 24:
+              old = struct.unpack("<I", open("previous.bin", "rb").read()[8:12])[0]
+              assert count >= old // 2, f"list shrank from {old} to {count}"
           print("ok", count)
           PY
 
@@ -47,6 +67,20 @@ jobs:
         run: |
           COUNT=$(python3 -c 'import struct;print(struct.unpack("<I",open("blocklist.bin","rb").read()[8:12])[0])')
           NOTES="Blocklist for the Haken app, built $(date -u +%F) with ${COUNT} entries from Phishing.Database (MIT, Copyright (c) 2018-2025 Mitchell Krog, Nissar Chababy and Phishing.Database contributors). Format: see tools/build_blocklist.py."
-          gh release view blocklist >/dev/null 2>&1 || gh release create blocklist --title "Blocklist" --notes "$NOTES" --latest=false
-          gh release upload blocklist blocklist.bin --clobber
-          gh release edit blocklist --notes "$NOTES"
+          gh release view blocklist --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create blocklist --repo "$GITHUB_REPOSITORY" --title "Blocklist" --notes "$NOTES" --latest=false
+          gh release upload blocklist blocklist.bin --clobber --repo "$GITHUB_REPOSITORY"
+          gh release edit blocklist --notes "$NOTES" --repo "$GITHUB_REPOSITORY"
+
+      # GitHub turns off scheduled workflows after 60 days without repository activity. A tiny monthly
+      # commit (via the API, no git credentials needed) keeps the daily build running.
+      - name: Monthly keep-alive
+        if: ${{ github.event_name == 'schedule' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(date -u +%d)" = "01" ]; then
+            SHA=$(gh api "repos/$GITHUB_REPOSITORY/contents/LAST_BUILD.txt" -q .sha 2>/dev/null || true)
+            CONTENT=$(printf 'Last monthly blocklist build: %s\n' "$(date -u +%F)" | base64)
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/LAST_BUILD.txt" -f message="Keep-alive $(date -u +%F)" \
+              -f content="$CONTENT" ${SHA:+-f sha="$SHA"} >/dev/null
+          fi

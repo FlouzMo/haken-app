@@ -1,4 +1,6 @@
-# Registrable domains whose hosts are never put on the blocklist (big platforms, shorteners, official brands).
+# Domains whose hosts are never put on the blocklist (big platforms, shorteners, official brands).
+# A leading "=" means: only this host itself, not its subdomains, because customers get their own
+# subdomains there (evil-tenant.sharepoint.com, someone.wordpress.com) and phishing on them must stay listed.
 # Phishing on these platforms is still caught by Haken's own checks (brand names, hosting hints).
 google.com
 google.de
@@ -14,7 +16,7 @@ live.com
 office.com
 office365.com
 microsoftonline.com
-sharepoint.com
+=sharepoint.com
 onedrive.com
 1drv.ms
 azure.com
@@ -44,13 +46,13 @@ discord.gg
 github.com
 gitlab.com
 dropbox.com
-box.com
+=box.com
 wetransfer.com
 docusign.com
 docusign.net
 adobe.com
 canva.com
-notion.so
+=notion.so
 notion.site
 linktr.ee
 bit.ly
@@ -69,18 +71,40 @@ ebay.de
 kleinanzeigen.de
 wikipedia.org
 yahoo.com
-zoom.us
-webex.com
-salesforce.com
-force.com
-hubspot.com
+=zoom.us
+=webex.com
+=salesforce.com
+=force.com
+=hubspot.com
 mailchimp.com
 sendgrid.net
 cloudflare.com
-wordpress.com
+=wordpress.com
 wix.com
-squarespace.com
+=squarespace.com
 shopify.com
 myshopify.com
 medium.com
 substack.com
+# Platforms anyone can publish on: listed apex or user hosts would flag the whole platform (review FA10/BL2)
+firebasestorage.googleapis.com
+storage.googleapis.com
+telegra.ph
+pastebin.com
+123formbuilder.com
+bio.link
+bit.do
+fliphtml5.com
+zohopublic.com
+qr.codes
+ffm.to
+gravatar.com
+getpocket.com
+dweb.link
+w3s.link
+nftstorage.link
+gateway.pinata.cloud
+infura-ipfs.io
+4everland.io
+ipfs.io
+cloudflare-ipfs.com
