@@ -108,3 +108,12 @@ infura-ipfs.io
 4everland.io
 ipfs.io
 cloudflare-ipfs.com
+# Real companies and projects that Phishing.Database listed (checked by hand, 13.12.2026)
+nibe.eu
+ardupilot.org
+brillenland.de
+ebible.com
+cartoonresearch.com
+mercadolibre.com.bo
+majenekab.go.id
+googleweblight.com

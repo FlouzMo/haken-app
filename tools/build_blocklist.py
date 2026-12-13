@@ -10,9 +10,11 @@ Entries are dropped when they would flag legitimate sites:
 - hosts that are public suffixes themselves (github.io, duckdns.org)
 - hosts from allowlist.txt, and hosts under an allowlisted domain unless that domain is a public suffix
   (google.com covers sites.google.com; myshopify.com covers only itself, its customer shops stay listed)
-- hosts whose registrable domain is an official brand domain (guard.txt)
-- whole popular platforms: the host is the registrable domain (or its www.) of a site in the popular list
-  (Tranco top sites). Phishing pages under such a platform (evil.angelfire.com) stay on the list.
+- hosts whose registrable domain is an official brand domain (guard.txt); on "=" platforms (sharepoint.com)
+  only the platform host itself, so phishing tenants stay listed
+- whole popular platforms: the host is the registrable domain of a site in the popular list (Tranco top
+  sites). Phishing pages under such a platform (evil.angelfire.com) stay on the list, and so do popular
+  domains that look like a brand (googll.store). Every dropped popular domain is printed for review.
 "www." is removed, so a listed www.example.com also matches example.com.
 
 Usage: build_blocklist.py <domains.txt> <public_suffix_list.dat> <allowlist.txt> <guard.txt> <out.bin> [popular.txt]
@@ -51,13 +53,30 @@ def valid_host(h):
         and all(c.isalnum() or c in "-._" for c in h) and not h.startswith(("-", "."))
 
 def unicode_form(h):
-    """xn--pypal-4ve.com -> pаypal.com (the app looks up the Unicode form as well)."""
+    """xn--pypal-4ve.com -> pаypal.com (the app looks up the Unicode form as well). Plain Punycode like the
+    app's decoder, so IDNA2008 names with ß or ς work too (Python's "idna" codec is IDNA2003)."""
     if "xn--" not in h:
         return None
     try:
-        return ".".join(l.encode("ascii").decode("idna") if l.startswith("xn--") else l for l in h.split("."))
+        return ".".join(l[4:].encode("ascii").decode("punycode").lower() if l.startswith("xn--") else l
+                        for l in h.split("."))
     except Exception:
         return None
+
+def edit_distance(a, b):
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+
+def looks_like_brand(reg, brand_labels):
+    """googll.store, paypa1.com: one or two letters away from an official brand name."""
+    label = reg.split(".")[0]
+    return len(label) >= 5 and any(label != b and len(b) >= 5 and abs(len(label) - len(b)) <= 2 and edit_distance(label, b) <= 2
+               for b in brand_labels)
 
 def read_set(path):
     if not path:
@@ -71,7 +90,10 @@ def main(src, psl_path, allow_path, guard_path, out, popular_path=None):
     psl = load_psl(psl_path)
     allow_raw, guard, popular = read_set(allow_path), read_set(guard_path), read_set(popular_path)
     allow = {a.lstrip("=") for a in allow_raw}
+    exact_only = {a[1:] for a in allow_raw if a.startswith("=")}
     allow_owned = {a for a in allow_raw if not a.startswith("=") and suffix_len(a.split("."), psl) < len(a.split("."))}
+    brand_labels = {g.split(".")[0] for g in guard}
+    popular_dropped = []
     hashes = set()
     dropped = {"invalid": 0, "ip": 0, "public_suffix": 0, "allowlisted": 0, "guarded": 0, "popular": 0}
     for line in open(src, encoding="utf-8", errors="replace"):
@@ -90,13 +112,15 @@ def main(src, psl_path, allow_path, guard_path, out, popular_path=None):
         # Allowlisted: the host itself, or anything under an allowlisted domain whose subdomains belong to the
         # platform owner (sites.google.com). Not under public suffixes like myshopify.com or cloudfront.net, where
         # every customer has an own subdomain and phishing shops must stay listed.
-        if h in allow or any(".".join(labels[i:]) in allow_owned for i in range(1, len(labels))):
-            dropped["allowlisted"] += 1; continue
+        # The walk stops at the registrable domain, so it never crosses a public suffix (x.blob.core.windows.net
+        # is not covered by windows.net).
         reg = registrable(h, psl)
-        if reg in guard:
+        if h in allow or reg in allow_owned:
+            dropped["allowlisted"] += 1; continue
+        if (h in guard) if reg in exact_only else (reg in guard):
             dropped["guarded"] += 1; continue
-        if h == reg and reg in popular:
-            dropped["popular"] += 1; continue
+        if h == reg and reg in popular and not looks_like_brand(reg, brand_labels):
+            dropped["popular"] += 1; popular_dropped.append(reg); continue
         hashes.add(h64(h))
         u = unicode_form(h)
         if u:
@@ -106,6 +130,7 @@ def main(src, psl_path, allow_path, guard_path, out, popular_path=None):
         f.write(b"HKBL" + struct.pack("<IIIQ", 1, len(data), 0, int(time.time())))
         f.write(struct.pack("<%dQ" % len(data), *data))
     print(f"{len(data)} entries, dropped {dropped}, {out}")
+    print("popular domains not listed (review):", " ".join(sorted(popular_dropped)))
 
 if __name__ == "__main__":
     if len(sys.argv) not in (6, 7):

@@ -28,9 +28,10 @@ jobs:
         run: |
           curl -fsSL --retry 3 -o domains.txt https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE.txt
           curl -fsSL --retry 3 -o psl.dat https://publicsuffix.org/list/public_suffix_list.dat
-          # Popular sites (Tranco research ranking): whole platforms among the top 50,000 are never listed.
+          # Popular sites (Tranco research ranking): whole platforms among the top 100,000 are never listed,
+          # unless their name looks like a brand (the builder prints every dropped domain).
           curl -fsSL --retry 3 -o tranco.zip https://tranco-list.eu/top-1m.csv.zip
-          unzip -p tranco.zip | head -50000 | cut -d, -f2 > popular.txt
+          unzip -p tranco.zip | head -100000 | cut -d, -f2 > popular.txt
           wc -l domains.txt popular.txt
 
       - name: Build
@@ -79,7 +80,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ "$(date -u +%d)" = "01" ]; then
-            SHA=$(gh api "repos/$GITHUB_REPOSITORY/contents/LAST_BUILD.txt" -q .sha 2>/dev/null || true)
+            # On a 404 gh prints the error body, so only keep the output when the call succeeded.
+            SHA=$(gh api "repos/$GITHUB_REPOSITORY/contents/LAST_BUILD.txt" --jq .sha 2>/dev/null) || SHA=""
             CONTENT=$(printf 'Last monthly blocklist build: %s\n' "$(date -u +%F)" | base64)
             gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/LAST_BUILD.txt" -f message="Keep-alive $(date -u +%F)" \
               -f content="$CONTENT" ${SHA:+-f sha="$SHA"} >/dev/null
