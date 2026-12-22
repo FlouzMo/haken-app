@@ -25,8 +25,20 @@ jobs:
           persist-credentials: false
 
       - name: Download sources
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          curl -fsSL --retry 3 -o domains.txt https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE.txt
+          # Since 2026-12-22 Phishing.Database splits the list into parts in a folder
+          # (phishing-domains-ACTIVE/phishing-domains-ACTIVE1.txt, 2, ...): fetch every part listed there.
+          SRC=Phishing-Database/Phishing.Database
+          PARTS=$(gh api "repos/$SRC/contents/phishing-domains-ACTIVE" --jq '.[].name | select(test("^phishing-domains-ACTIVE[0-9]+\\.txt$"))' | sort -V)
+          test -n "$PARTS" || { echo "::error::no list parts found in $SRC"; exit 1; }
+          : > domains.txt
+          for p in $PARTS; do
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/$SRC/master/phishing-domains-ACTIVE/$p" >> domains.txt
+            echo >> domains.txt
+          done
+          echo "parts:" $PARTS
           curl -fsSL --retry 3 -o psl.dat https://publicsuffix.org/list/public_suffix_list.dat
           # Popular sites (Tranco research ranking): whole platforms among the top 100,000 are never listed,
           # unless their name looks like a brand (the builder prints every dropped domain).
